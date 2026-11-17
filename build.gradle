@@ -1,0 +1,22 @@
+// Builds the Ghidra extension zip (dist/) with Ghidra's own extension build.
+//
+//   GHIDRA_INSTALL_DIR=~/ghidra_12.1.2_PUBLIC ./gradlew
+//
+// The zip installs with File > Install Extensions. Ghidra provides everything
+// the plugin uses (gson included), so it has no dependencies of its own.
+
+def ghidraInstallDir = System.env.GHIDRA_INSTALL_DIR ?: (project.hasProperty("GHIDRA_INSTALL_DIR") ? project.getProperty("GHIDRA_INSTALL_DIR") : null)
+if (!ghidraInstallDir) {
+	throw new GradleException("Set GHIDRA_INSTALL_DIR to your Ghidra install, e.g. GHIDRA_INSTALL_DIR=~/ghidra_12.1.2_PUBLIC ./gradlew")
+}
+apply from: new File(ghidraInstallDir).getCanonicalPath() + "/support/buildExtension.gradle"
+
+defaultTasks 'buildExtension'
+
+// Development files aren't part of the installed extension.
+buildExtension {
+	exclude '**/scripts/**'
+	exclude '**/gradle/**'
+	exclude '**/ARCHITECTURE.md'
+	exclude '**/protocol.md'
+}
